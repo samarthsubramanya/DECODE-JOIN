@@ -1,0 +1,777 @@
+{
+ "dataset": "kaggledbqa_obfuscated",
+ "database": "StudentMathScore",
+ "stages": [
+  {
+   "title": "Stage 1: profile",
+   "command": "python src/profile_columns.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --force",
+   "output": "profile StudentMathScore: 3 tables, 15 columns, 4 containment pairs, 0.2s",
+   "calls": [
+    {
+     "fn": "src.profile_columns.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.duckdb_driver.open_db",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.profile_columns.profile_database",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.profile_columns.columns",
+         "n": 3,
+         "kids": []
+        },
+        {
+         "fn": "src.profile_columns.q",
+         "n": 6,
+         "kids": []
+        },
+        {
+         "fn": "src.profile_columns.profile_column",
+         "n": 15,
+         "kids": [
+          {
+           "fn": "src.profile_columns.q",
+           "n": 45,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.profile_column.one",
+           "n": 50,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.profile_column.many",
+           "n": 30,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.declared_family",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.role_of",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.pattern_of",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.key_family",
+           "n": 11,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "src.profile_columns.sample_rows",
+         "n": 3,
+         "kids": [
+          {
+           "fn": "src.profile_columns.q",
+           "n": 6,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns._plain",
+           "n": 75,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "src.profile_columns.mark_copy_rows",
+         "n": 3,
+         "kids": [
+          {
+           "fn": "src.profile_columns.q",
+           "n": 6,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "src.profile_columns.mark_near_unique",
+         "n": 3,
+         "kids": []
+        },
+        {
+         "fn": "src.profile_columns.mark_e_eligible",
+         "n": 3,
+         "kids": [
+          {
+           "fn": "src.profile_columns.e_eligible",
+           "n": 15,
+           "kids": [
+            {
+             "fn": "src.profile_columns.missing_count",
+             "n": 15,
+             "kids": []
+            },
+            {
+             "fn": "src.profile_columns.key_family",
+             "n": 15,
+             "kids": []
+            },
+            {
+             "fn": "src.profile_columns.missing_share_of",
+             "n": 15,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "src.profile_columns.mark_fallback_key",
+         "n": 3,
+         "kids": [
+          {
+           "fn": "src.profile_columns.strict_key_like",
+           "n": 5,
+           "kids": [
+            {
+             "fn": "src.profile_columns.key_family",
+             "n": 3,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "src.profile_columns.containment",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "src.profile_columns.key_like",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.containment.values",
+           "n": 27,
+           "kids": [
+            {
+             "fn": "src.profile_columns.q",
+             "n": 81,
+             "kids": []
+            }
+           ]
+          },
+          {
+           "fn": "src.profile_columns.bucket_expr",
+           "n": 4,
+           "kids": []
+          },
+          {
+           "fn": "src.profile_columns.quantile_emd",
+           "n": 4,
+           "kids": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 1: overlaps",
+   "command": "python src/profile_columns.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --overlaps",
+   "output": "overlaps StudentMathScore: 11 pairs",
+   "calls": [
+    {
+     "fn": "src.profile_columns.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.duckdb_driver.open_db",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.profile_columns.partial_overlaps",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.profile_columns.partial_overlaps.values",
+         "n": 12,
+         "kids": [
+          {
+           "fn": "src.profile_columns.q",
+           "n": 36,
+           "kids": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 2a: keys",
+   "command": "python src/primary_keys.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --no-names --run example",
+   "output": "keys StudentMathScore: primary key for 2/3 tables",
+   "calls": [
+    {
+     "fn": "src.primary_keys.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.primary_keys.add_args",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.config_from",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.work_list",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.load_profile",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.score_database",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.primary_keys.referenced",
+         "n": 1,
+         "kids": []
+        },
+        {
+         "fn": "src.primary_keys.hard_reject",
+         "n": 15,
+         "kids": [
+          {
+           "fn": "src.primary_keys.missing_share",
+           "n": 15,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "src.primary_keys.score_column",
+         "n": 15,
+         "kids": [
+          {
+           "fn": "src.primary_keys.pattern_score",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.primary_keys.f_u",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.primary_keys.dtype_score",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "src.primary_keys.missing_share",
+           "n": 15,
+           "kids": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 2b: joins",
+   "command": "python src/foreign_keys.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --keys-run example --run example",
+   "output": "joins StudentMathScore: 2 accepted, 1 in the LLM band, 0 below 60, 1 gated out; 3 edges (stats)",
+   "calls": [
+    {
+     "fn": "src.foreign_keys.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.foreign_keys.add_args",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.foreign_keys.config_from",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.work_list",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.load_profile",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.foreign_keys.score_database",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.foreign_keys.score_hybrid",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "src.foreign_keys.score_database",
+           "n": 2,
+           "kids": [
+            {
+             "fn": "src.foreign_keys.survival",
+             "n": 2,
+             "kids": []
+            },
+            {
+             "fn": "src.foreign_keys.gate",
+             "n": 8,
+             "kids": [
+              {
+               "fn": "src.foreign_keys.sparse_key",
+               "n": 2,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.foreign_keys.make_record",
+             "n": 8,
+             "kids": []
+            },
+            {
+             "fn": "src.foreign_keys.score_candidates",
+             "n": 2,
+             "kids": [
+              {
+               "fn": "src.foreign_keys.weights",
+               "n": 2,
+               "kids": []
+              },
+              {
+               "fn": "src.foreign_keys.null_term",
+               "n": 5,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.foreign_keys.cap_and_fan_out",
+             "n": 2,
+             "kids": [
+              {
+               "fn": "src.foreign_keys.fan_out_factor",
+               "n": 5,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.foreign_keys.cap_low_distribution",
+             "n": 2,
+             "kids": []
+            },
+            {
+             "fn": "src.foreign_keys.decide",
+             "n": 5,
+             "kids": []
+            },
+            {
+             "fn": "src.foreign_keys.assemble",
+             "n": 6,
+             "kids": []
+            },
+            {
+             "fn": "src.foreign_keys.repair_records",
+             "n": 2,
+             "kids": [
+              {
+               "fn": "src.foreign_keys.repair_records.usable",
+               "n": 22,
+               "kids": [
+                {
+                 "fn": "src.foreign_keys.sparse_key",
+                 "n": 20,
+                 "kids": []
+                }
+               ]
+              },
+              {
+               "fn": "src.foreign_keys.repair_records.evidence",
+               "n": 2,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.foreign_keys.adapt_containment",
+             "n": 4,
+             "kids": []
+            }
+           ]
+          },
+          {
+           "fn": "src.foreign_keys.assemble",
+           "n": 2,
+           "kids": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 3: review and describe",
+   "command": "python src/describe_columns.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --joins-run example --run example --reasoning-effort low",
+   "output": "StudentMathScore: band 1 -> {'accept': 0, 'reject': 1, 'abstain': 0}, 2 direct + LLM = 2 edges; describe {'resolved': 11, 'tentative': 3, 'unresolved': 1}",
+   "calls": [
+    {
+     "fn": "src.describe_columns.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.describe_columns.Voyager.__init__",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.work_list",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.load_profile",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.describe_columns.adjudicate",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.describe_columns.pack",
+         "n": 1,
+         "kids": []
+        },
+        {
+         "fn": "src.describe_columns.judge_batch",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "src.describe_columns.judge_group",
+           "n": 1,
+           "kids": [
+            {
+             "fn": "src.describe_columns.group_payload",
+             "n": 1,
+             "kids": [
+              {
+               "fn": "src.describe_columns.column_evidence",
+               "n": 2,
+               "kids": [
+                {
+                 "fn": "src.describe_columns.clip",
+                 "n": 12,
+                 "kids": []
+                }
+               ]
+              },
+              {
+               "fn": "src.describe_columns.rows_of",
+               "n": 2,
+               "kids": [
+                {
+                 "fn": "src.describe_columns.clip",
+                 "n": 33,
+                 "kids": []
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "fn": "src.describe_columns.group_schema",
+             "n": 1,
+             "kids": []
+            },
+            {
+             "fn": "src.describe_columns.Voyager.complete",
+             "n": 1,
+             "kids": [
+              {
+               "fn": "poc.llm.parse_json",
+               "n": 1,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.describe_columns.read_group",
+             "n": 1,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "src.foreign_keys.assemble",
+         "n": 1,
+         "kids": []
+        }
+       ]
+      },
+      {
+       "fn": "src.describe_columns.describe",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.describe_columns.column_joins",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "src.describe_columns.lookup_pairs",
+           "n": 2,
+           "kids": [
+            {
+             "fn": "src.describe_columns.clip",
+             "n": 10,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "src.describe_columns.pack",
+         "n": 1,
+         "kids": []
+        },
+        {
+         "fn": "src.describe_columns.describe_batch",
+         "n": 3,
+         "kids": [
+          {
+           "fn": "src.describe_columns.describe_table",
+           "n": 3,
+           "kids": [
+            {
+             "fn": "src.describe_columns.description_payload",
+             "n": 3,
+             "kids": [
+              {
+               "fn": "src.describe_columns.column_evidence",
+               "n": 15,
+               "kids": [
+                {
+                 "fn": "src.describe_columns.clip",
+                 "n": 126,
+                 "kids": []
+                }
+               ]
+              },
+              {
+               "fn": "src.describe_columns.rows_of",
+               "n": 3,
+               "kids": [
+                {
+                 "fn": "src.describe_columns.clip",
+                 "n": 45,
+                 "kids": []
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "fn": "src.describe_columns.description_schema",
+             "n": 3,
+             "kids": []
+            },
+            {
+             "fn": "src.describe_columns.Voyager.complete",
+             "n": 3,
+             "kids": [
+              {
+               "fn": "poc.llm.parse_json",
+               "n": 3,
+               "kids": []
+              }
+             ]
+            },
+            {
+             "fn": "src.describe_columns.read_description",
+             "n": 3,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Stage 4: refine and export",
+   "command": "python src/export_joingr.py --dataset kaggledbqa_obfuscated --databases StudentMathScore --stage3-run example --run example --reasoning-effort low",
+   "output": "StudentMathScore: 15 nodes, 2 join edges, refined {'tables_sent': 2, 'columns_changed': 0}",
+   "calls": [
+    {
+     "fn": "src.export_joingr.main",
+     "n": 1,
+     "kids": [
+      {
+       "fn": "src.describe_columns.Voyager.__init__",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.primary_keys.work_list",
+       "n": 1,
+       "kids": []
+      },
+      {
+       "fn": "src.export_joingr.refine",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.export_joingr.neighbours",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "src.export_joingr.neighbours.end",
+           "n": 4,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "src.describe_columns.pack",
+         "n": 1,
+         "kids": []
+        },
+        {
+         "fn": "src.export_joingr.refine_batch",
+         "n": 2,
+         "kids": [
+          {
+           "fn": "src.export_joingr.refine_table",
+           "n": 2,
+           "kids": [
+            {
+             "fn": "src.export_joingr.refine_payload",
+             "n": 2,
+             "kids": []
+            },
+            {
+             "fn": "src.export_joingr.refine_schema",
+             "n": 2,
+             "kids": []
+            },
+            {
+             "fn": "src.describe_columns.Voyager.complete",
+             "n": 2,
+             "kids": [
+              {
+               "fn": "poc.llm.parse_json",
+               "n": 2,
+               "kids": []
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "fn": "src.export_joingr.export_db",
+       "n": 1,
+       "kids": [
+        {
+         "fn": "src.primary_keys.load_profile",
+         "n": 1,
+         "kids": []
+        },
+        {
+         "fn": "poc.export.build",
+         "n": 1,
+         "kids": [
+          {
+           "fn": "poc.export.node_id",
+           "n": 15,
+           "kids": []
+          },
+          {
+           "fn": "poc.export._edge",
+           "n": 14,
+           "kids": [
+            {
+             "fn": "poc.export.edge_id",
+             "n": 14,
+             "kids": []
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "fn": "poc.export.node_id",
+         "n": 4,
+         "kids": []
+        },
+        {
+         "fn": "src.export_joingr.edge_purpose",
+         "n": 2,
+         "kids": [
+          {
+           "fn": "src.export_joingr.edge_purpose.say",
+           "n": 4,
+           "kids": []
+          }
+         ]
+        },
+        {
+         "fn": "poc.export.edge_id",
+         "n": 2,
+         "kids": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

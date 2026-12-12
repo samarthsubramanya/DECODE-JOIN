@@ -9,25 +9,42 @@ DBAutoDoc foreign-key scoring on whole columns. The tags say where each rule com
 Candidates are the Stage 1 containment pairs (exact over the full columns, so no 500-value
 sample): source a -> target b, with I(a->b) = |Va ∩ Vb| / |Va|.
 
+Rule sets. The command line runs "hybrid" by default (--preset plain: DEFAULTS only). Hybrid scores every
+database twice and merges the two results (score_hybrid):
+    strict    STRICT on top of the settings: G1 for every target 2a rejected, sources need 2 distinct values,
+              raw containment
+    sparse    DEFAULTS + HYBRID: G1 only for targets rejected by name, no distinct-value minimum, containment
+              adjusted for parents with missing rows (below)
+A join is accepted outright only when the strict run accepts it and its target is the chosen primary key.
+Every other join that either run accepts or puts in the band goes to the band, whatever its score.  [Ours]
+
 Gates and prefilters, in this order; the first one that fires rejects the pair ("rejected_gate"):
     same table       excluded unless --self-refs                                      [Ours, answered]
     G8               a table's chosen primary key is never a source                   [Paper, Report]
-                     unless it is a sparse integer key: density (distinct / (max - min + 1))
-                     at most 0.5. Subclass tables reuse their parent's key (FIBEN: a
-                     corporation is an agent), drawing scattered values from one shared ID
-                     pool; dense 1..n keys overlap other 1..n keys by chance, so they stay
-                     gated. pk_source_max_density = None keeps G8 absolute                     [Ours]
+                     Optional exception, OFF by default (pk_source_max_density None):
+                     --pk-source-max-density 0.5 spares sparse integer keys, density
+                     (distinct / (max - min + 1)) at most 0.5. Subclass tables reuse their
+                     parent's key (FIBEN: a corporation is an agent), drawing scattered values
+                     from one shared ID pool, so with the exception off these joins are lost;
+                     dense 1..n keys overlap by chance and stay gated either way               [Ours]
     G1               the target must have survived 2a's hard rejections; it need not be
                      the chosen key, so k can be 0                                    [Paper, answered]
+                     Strict run: any rejection blocks. Sparse run: only a name-blacklist
+                     rejection blocks. Plain preset: off                                       [Ours]
     G3               a column named rowguid is never a target (only when names are used)   [Paper]
-    prefilters       source role boolean / free text / float; fewer than 2 distinct values;
-                     average length over 64 characters                                [Paper tier 2, Team]
-    G6               containment >= 0.75, exact                                       [Paper, Report]
+    prefilters       source role boolean / free text / float; fewer than 2 distinct values
+                     (strict run only); average length over 64 characters             [Paper tier 2, Team]
+    G6               containment >= 0.75, exact; in the sparse run after the adjustment below  [Paper, Report]
     G9               integer pairs: the source's range (max - min + 1) must span at least
                      min_range_span of the target's. A real foreign key draws from the whole
                      parent key; a measure (a 0-100 rating, a 1-5 count) sits in a corner of a
                      1..n id and is contained by chance. OFF by default (None) since the soft
                      distribution term d replaced it; --min-range-span 0.1 turns it on      [Ours]
+
+Containment adjustment (sparse run only, containment_adaptive) [Ours]: a parent that lost rows lowers the
+containment of every child by about the same share. With pairs from at least 2 source tables, their median
+containment estimates the share of the parent that survived; below 0.9, containment is divided by that estimate
+(never by less than 0.5) and capped at 1. G6, the score and the orphan penalty all use the adjusted value.
 
 Score of a candidate that passes (points out of 100), then the penalties:
     s_FK = 25·v + 15·d + 20·s + 15·r + 15·k + 10·nu
@@ -64,6 +81,7 @@ Decision on the final score (cutoff = accept, band width = delta):
     below 60        rejected_score
     60 to below 70  band: the weakest accepted records; Stage 3's LLM accepts, rejects or abstains
     70 and above    accepted
+In a hybrid run the merge above has the last word, so a band record can score 70 or more.
 
 Graph, built greedily like HoPF [Report]: highest score first, one edge per column pair
 (the graph is undirected), at most 3 edges per source. Cycles are kept.
@@ -72,10 +90,11 @@ Graph, built greedily like HoPF [Report]: highest score first, one edge per colu
 Stage 3 adds graphs.llm = accepted + llm_accept. Every candidate keeps its score parts, weights,
 penalties and the target's 2a score, so any edge, and the LLM prompt for a band record, can be traced.
 
-Repair (--repair-isolated K, off by default) [Ours]: a table with rows and no edge in graphs.stats gets up to K
+Repair (--repair-isolated K; 2 in the hybrid preset, off in plain) [Ours]: a table with rows and no edge in graphs.stats gets up to K
 extra band records from out/overlaps, one per partner table, ranked by name similarity (when names are used), then
 share and number of shared values. Integer pairs need both columns sparse (density at most pk_source_max_density),
-since dense ids overlap by chance. These records skip the gates and the score (it is fixed mid-band), so Stage 3's
+since dense ids overlap by chance; with that setting off, the default, no integer pair qualifies and only text
+columns are repaired (see the TODO in repair_records). These records skip the gates and the score (it is fixed mid-band), so Stage 3's
 LLM decides each one; "partial_overlap": true marks them.
 
 Choices the sources leave open (all in DEFAULTS):
@@ -369,6 +388,9 @@ def repair_records(graph, profile, keys, overlaps, cfg, use_names):
     joined = {e[side]["table"] for e in graph for side in ("source", "target")}
     isolated = {t for t, tp in tables.items() if tp["rows"] and t not in joined}
 
+    # TODO: let repair use integer columns. sparse_key() is always False while pk_source_max_density is None (the
+    # default, which keeps G8 absolute), so every integer overlap is dropped here. Give repair its own density limit
+    # instead of sharing G8's. This sends more joins to the LLM: re-run the join and retrieval scores before keeping it.
     def usable(o):
         return all(tables[t]["columns"][c]["family"] != "int" or sparse_key(tables[t]["columns"][c], cfg)
                    for t, c in (o["a"], o["b"]))
