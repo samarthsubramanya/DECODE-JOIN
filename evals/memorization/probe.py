@@ -193,6 +193,9 @@ def main():
     if not any(q["set"] == "new" for q in qs):
         print(f"note: no {'reviewed ' if not args.include_unreviewed else ''}new questions for {base} yet")
     schemas = shown_schemas(args.dataset)
+    spelling = {db.lower(): db for db in schemas}   # JoinGR's graph says "fiben", the work list "FIBEN"
+    for q in qs:
+        q["db_id"] = spelling.get(q["db_id"].lower(), q["db_id"])
     catalogs = our_catalogs(base, args.ours_graph) if "ours" in args.arms else {}
     mapping = None
     if args.dataset.endswith("_obfuscated"):
